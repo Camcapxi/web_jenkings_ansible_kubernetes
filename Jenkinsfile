@@ -1,5 +1,5 @@
 def ansible_server_private_ip = "172.31.1.44"
-def kubernetes_server_private_ip = "ec2-18-119-235-101.us-east-2.compute.amazonaws.com"
+def kubernetes_server_private_ip = "172.31.12.61"
 
 pipeline {
     agent any

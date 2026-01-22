@@ -1,5 +1,5 @@
-def ansible_server_private_ip = "172.31.1.44"
-def kubernetes_server_private_ip = "172.31.12.61"
+def ansible_server_dns = "ec2-18-119-235-101.us-east-2.compute.amazonaws.com"
+def kubernetes_server_dns = "ec2-3-122-45-67.us-east-2.compute.amazonaws.com"
 
 pipeline {
     agent any
@@ -17,7 +17,7 @@ pipeline {
             steps {
                 sshagent(['ansible-server']) {
                     sh """
-                    scp -o StrictHostKeyChecking=no -r * ubuntu@${ansible_server_private_ip}:/home/ubuntu/
+                    scp -o StrictHostKeyChecking=no -i /var/lib/jenkins/.ssh/Xiterstar.pem -r * ubuntu@${ansible_server_dns}:/home/ubuntu/
                     """
                 }
             }
@@ -27,7 +27,7 @@ pipeline {
             steps {
                 sshagent(['ansible-server']) {
                     sh """
-                    ssh -o StrictHostKeyChecking=no ubuntu@${ansible_server_private_ip} '
+                    ssh -o StrictHostKeyChecking=no -i /var/lib/jenkins/.ssh/Xiterstar.pem ubuntu@${ansible_server_dns} '
                     cd /home/ubuntu &&
                     docker build -t ${JOB_NAME}:v-${BUILD_ID} . &&
                     docker tag ${JOB_NAME}:v-${BUILD_ID} leviathanosystem/${JOB_NAME}:v-${BUILD_ID} &&
@@ -43,7 +43,7 @@ pipeline {
                 sshagent(['ansible-server']) {
                     withCredentials([string(credentialsId: 'dockerhub_passwd', variable: 'DOCKER_PASS')]) {
                         sh """
-                        ssh -o StrictHostKeyChecking=no ubuntu@${ansible_server_private_ip} '
+                        ssh -o StrictHostKeyChecking=no -i /var/lib/jenkins/.ssh/Xiterstar.pem ubuntu@${ansible_server_dns} '
                         docker login -u leviathanosystem -p ${DOCKER_PASS} &&
                         docker push leviathanosystem/${JOB_NAME}:v-${BUILD_ID} &&
                         docker push leviathanosystem/${JOB_NAME}:latest
@@ -58,7 +58,7 @@ pipeline {
             steps {
                 sshagent(['kubernetes-server']) {
                     sh """
-                    scp -o StrictHostKeyChecking=no -r * ubuntu@${kubernetes_server_private_ip}:/home/ubuntu/
+                    scp -o StrictHostKeyChecking=no -i /var/lib/jenkins/.ssh/Xiterstar.pem -r * ubuntu@${kubernetes_server_dns}:/home/ubuntu/
                     """
                 }
             }
@@ -68,7 +68,7 @@ pipeline {
             steps {
                 sshagent(['ansible-server']) {
                     sh """
-                    ssh -o StrictHostKeyChecking=no ubuntu@${ansible_server_private_ip} '
+                    ssh -o StrictHostKeyChecking=no -i /var/lib/jenkins/.ssh/Xiterstar.pem ubuntu@${ansible_server_dns} '
                     cd /home/ubuntu &&
                     ansible-playbook ansible-playbook.yml
                     '

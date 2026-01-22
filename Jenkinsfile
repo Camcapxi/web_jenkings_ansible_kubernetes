@@ -17,7 +17,7 @@ pipeline {
             steps {
                 sshagent(['ansible-server']) {
                     sh """
-                    scp -i ~/.ssh/ansible_jenkins_key -o StrictHostKeyChecking=no -r * ubuntu@${ansible_server_private_ip}:/home/ubuntu/
+                    scp -o StrictHostKeyChecking=no -r * ubuntu@${ansible_server_private_ip}:/home/ubuntu/
                     """
                 }
             }
@@ -27,7 +27,7 @@ pipeline {
             steps {
                 sshagent(['ansible-server']) {
                     sh """
-                    ssh -i ~/.ssh/ansible_jenkins_key -o StrictHostKeyChecking=no ubuntu@${ansible_server_private_ip} '
+                    ssh -o StrictHostKeyChecking=no ubuntu@${ansible_server_private_ip} '
                     cd /home/ubuntu &&
                     docker build -t ${JOB_NAME}:v-${BUILD_ID} . &&
                     docker tag ${JOB_NAME}:v-${BUILD_ID} leviathanosystem/${JOB_NAME}:v-${BUILD_ID} &&
@@ -43,7 +43,7 @@ pipeline {
                 sshagent(['ansible-server']) {
                     withCredentials([string(credentialsId: 'dockerhub_passwd', variable: 'DOCKER_PASS')]) {
                         sh """
-                        ssh -i ~/.ssh/ansible_jenkins_key -o StrictHostKeyChecking=no ubuntu@${ansible_server_private_ip} '
+                        ssh -o StrictHostKeyChecking=no ubuntu@${ansible_server_private_ip} '
                         docker login -u leviathanosystem -p ${DOCKER_PASS} &&
                         docker push leviathanosystem/${JOB_NAME}:v-${BUILD_ID} &&
                         docker push leviathanosystem/${JOB_NAME}:latest
@@ -68,7 +68,7 @@ pipeline {
             steps {
                 sshagent(['ansible-server']) {
                     sh """
-                    ssh -i ~/.ssh/ansible_jenkins_key -o StrictHostKeyChecking=no ubuntu@${ansible_server_private_ip} '
+                    ssh -o StrictHostKeyChecking=no ubuntu@${ansible_server_private_ip} '
                     cd /home/ubuntu &&
                     ansible-playbook ansible-playbook.yml
                     '

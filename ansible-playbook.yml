@@ -1,0 +1,10 @@
+- name: Deploy application to Kubernetes
+  hosts: webnode
+  become: true
+
+  tasks:
+    - name: Apply Kubernetes Deployment
+      command: kubectl apply -f /home/ubuntu/deployment.yml
+
+    - name: Apply Kubernetes Service
+      command: kubectl apply -f /home/ubuntu/service.yml

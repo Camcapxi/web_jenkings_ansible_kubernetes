@@ -15,5 +15,6 @@ spec:
       containers:
         - name: webapp
           image: leviathanosystem/devops-project-one:latest
+          imagePullPolicy: Always
           ports:
             - containerPort: 80

@@ -1,10 +1,25 @@
 - name: Deploy application to Kubernetes
   hosts: webnode
-  become: true
+  become: false
+  remote_user: ubuntu
+
+  environment:
+    KUBECONFIG: /home/ubuntu/.kube/config
 
   tasks:
+    - name: Check minikube status
+      command: minikube status
+      register: minikube_status
+      failed_when: false
+      changed_when: false
+
+    - name: Start minikube if not running
+      command: minikube start --driver=docker
+      when: minikube_status.rc != 0
+
     - name: Apply Kubernetes Deployment
       command: kubectl apply -f /home/ubuntu/deployment.yml
 
     - name: Apply Kubernetes Service
       command: kubectl apply -f /home/ubuntu/service.yml
+
